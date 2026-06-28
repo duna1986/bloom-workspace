@@ -1,0 +1,19 @@
+{
+  "name": "Bloom Workspace",
+  "short_name": "Bloom",
+  "description": "Workspace de productividad calmado y funcional.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff9fd",
+  "theme_color": "#ff4f9a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "assets/logo/bloom.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

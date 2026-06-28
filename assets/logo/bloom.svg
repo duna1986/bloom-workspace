@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 96" role="img" aria-label="Bloom">
+  <g fill="rgba(255,238,246,.34)" stroke="#e58aa8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 45 C34 29 38 14 50 7 C58 23 55 38 42 45Z"/>
+    <path d="M42 45 C27 36 18 24 19 10 C35 14 44 27 42 45Z"/>
+    <path d="M42 45 C51 30 64 24 78 28 C72 43 58 50 42 45Z"/>
+    <path d="M42 45 C32 48 21 45 12 38 C23 31 35 33 42 45Z"/>
+    <path d="M42 45 C50 45 60 49 66 58 C54 61 45 56 42 45Z"/>
+    <path d="M42 45 C38 35 35 28 29 21" fill="none" stroke="rgba(229,138,168,.58)" stroke-width="1.25"/>
+    <path d="M42 45 C51 40 58 36 68 33" fill="none" stroke="rgba(229,138,168,.58)" stroke-width="1.25"/>
+    <path d="M42 45 C35 41 27 39 18 38" fill="none" stroke="rgba(229,138,168,.58)" stroke-width="1.25"/>
+  </g>
+  <g fill="none" stroke="#8f907d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 45 C39 56 35 70 34 88"/>
+    <path d="M35 69 C25 56 16 55 8 63 C19 70 28 72 35 69Z"/>
+    <path d="M36 72 C48 60 59 61 66 70 C53 77 44 77 36 72Z"/>
+  </g>
+  <g fill="#e58aa8" opacity=".75">
+    <circle cx="65" cy="12" r="2.4"/>
+    <circle cx="73" cy="19" r="1.8"/>
+    <circle cx="61" cy="23" r="1.6"/>
+  </g>
+</svg>

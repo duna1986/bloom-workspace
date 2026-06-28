@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+
+  <title>Bloom</title>
+  <meta name="description" content="Bloom Workspace: un espacio de productividad calmado para tareas, agenda, ideas, empresas y enfoque." />
+  <meta name="theme-color" content="#fff9fd" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Bloom" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="icon" href="assets/logo/bloom.svg" />
+  <link rel="apple-touch-icon" href="assets/logo/bloom.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+
+
+
+  <link rel="stylesheet" href="style.css?v=12-simple" />
+</head>
+
+<body>
+  <div id="mobileOverlay" class="mobile-overlay" aria-hidden="true"></div>
+
+  <header class="mobile-header">
+    <button id="mobileMenuBtn" class="mobile-menu-button" aria-label="Abrir menú" aria-expanded="false">
+      <span></span>
+      <span></span>
+    </button>
+
+    <div class="mobile-brand">
+      <img src="assets/logo/bloom.svg" alt="" />
+      <div>
+        <strong>Bloom</strong>
+        <small>Workspace</small>
+      </div>
+    </div>
+  </header>
+
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <button class="sidebar-mobile-close" id="sidebarCloseBtn" aria-label="Cerrar menú">×</button>
+      <div>
+        <div class="brand">
+          <div class="brand-logo bloom-line-logo" aria-hidden="true">
+            <svg viewBox="0 0 84 96" role="img">
+              <g class="logo-flower">
+                <path d="M42 45 C34 29 38 14 50 7 C58 23 55 38 42 45Z" />
+                <path d="M42 45 C27 36 18 24 19 10 C35 14 44 27 42 45Z" />
+                <path d="M42 45 C51 30 64 24 78 28 C72 43 58 50 42 45Z" />
+                <path d="M42 45 C32 48 21 45 12 38 C23 31 35 33 42 45Z" />
+                <path d="M42 45 C50 45 60 49 66 58 C54 61 45 56 42 45Z" />
+                <path d="M42 45 C39 56 35 70 34 88" class="logo-stem-main" />
+                <path d="M35 69 C25 56 16 55 8 63 C19 70 28 72 35 69Z" />
+                <path d="M36 72 C48 60 59 61 66 70 C53 77 44 77 36 72Z" />
+                <path d="M42 45 C38 35 35 28 29 21" class="logo-vein" />
+                <path d="M42 45 C51 40 58 36 68 33" class="logo-vein" />
+                <path d="M42 45 C35 41 27 39 18 38" class="logo-vein" />
+              </g>
+              <g class="logo-dots">
+                <circle cx="65" cy="12" r="2.4" />
+                <circle cx="73" cy="19" r="1.8" />
+                <circle cx="61" cy="23" r="1.6" />
+              </g>
+            </svg>
+          </div>
+
+          <div>
+            <h1>Bloom</h1>
+            <p>Workspace</p>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Navegación principal">
+          <button class="nav-item active" data-view="home">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4.5 11.2 12 5l7.5 6.2"/><path d="M7 10.5v8h10v-8"/><path d="M10 18.5v-5h4v5"/></svg></span>
+            <span class="nav-label">Inicio</span>
+          </button>
+
+          <button class="nav-item" data-view="today">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="5" y="5.5" width="14" height="14" rx="3"/><path d="M8 4v3M16 4v3M5 10h14"/><path d="m9 14 2 2 4-4"/></svg></span>
+            <span class="nav-label">Hoy</span>
+          </button>
+
+          <button class="nav-item" data-view="focus">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2M12 19.2v2M2.8 12h2M19.2 12h2"/></svg></span>
+            <span class="nav-label">Enfoque</span>
+          </button>
+
+          <button class="nav-item" data-view="priorities">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M12 4.5 14.3 9l5 .7-3.6 3.5.9 5-4.6-2.4-4.6 2.4.9-5L4.7 9.7l5-.7L12 4.5Z"/></svg></span>
+            <span class="nav-label">Prioridades</span>
+          </button>
+
+          <button class="nav-item" data-view="activity">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4 13h3l2-6 4 11 2.4-7H20"/><path d="M4 18h16"/></svg></span>
+            <span class="nav-label">Actividad</span>
+          </button>
+
+          <button class="nav-item" data-view="clients">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><path d="M4.5 19c.7-3.2 2.4-5 4.5-5s3.8 1.8 4.5 5"/><circle cx="17" cy="9.5" r="2.2"/><path d="M14.5 15.2c1.9.2 3.3 1.5 4 3.8"/></svg></span>
+            <span class="nav-label">Empresas</span>
+          </button>
+
+          <button class="nav-item" data-view="archive">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M4.5 8.5h15l-1 11h-13l-1-11Z"/><path d="M7 5h10l2.5 3.5h-15L7 5Z"/><path d="M9 12h6"/></svg></span>
+            <span class="nav-label">Archivo</span>
+          </button>
+
+
+          <button class="nav-item" data-view="templates">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M7 3.8h7l3 3v13.4H7z"/><path d="M14 3.8v4h4"/><path d="M9.5 12h5M9.5 15h5M9.5 18h3"/></svg></span>
+            <span class="nav-label">Biblioteca</span>
+          </button>
+
+          <button class="nav-item" data-view="ideas">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M8.2 14.6c-1.4-1.1-2.2-2.7-2.2-4.5A6 6 0 0 1 18 10c0 1.9-.9 3.5-2.2 4.6-.7.6-.9 1.1-.9 2H9.1c0-.9-.2-1.4-.9-2Z"/><path d="M12 4V2.8M18 5.8l.9-.9M6 5.8l-.9-.9"/></svg></span>
+            <span class="nav-label">Ideas</span>
+          </button>
+
+          <button class="nav-item" data-view="calendar">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><rect x="4.5" y="5.5" width="15" height="14" rx="3"/><path d="M8 4v3M16 4v3M4.5 10h15"/><path d="M8.5 13h2M13.5 13h2M8.5 16h2M13.5 16h2"/></svg></span>
+            <span class="nav-label">Agenda</span>
+          </button>
+
+          <button class="nav-item" data-view="settings">
+            <span class="nav-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.4 1a7.8 7.8 0 0 0-2-1.1L14.2 3h-4.4l-.3 2.8a7.8 7.8 0 0 0-2 1.1l-2.4-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.4-1a7.8 7.8 0 0 0 2 1.1l.3 2.8h4.4l.3-2.8a7.8 7.8 0 0 0 2-1.1l2.4 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2Z"/></svg></span>
+            <span class="nav-label">Ajustes</span>
+          </button>
+        </nav>
+
+        <section class="mini-calendar">
+          <div class="mini-calendar-header">
+            <h3 id="miniCalendarTitle">Mayo 2024</h3>
+
+            <div>
+              <button onclick="previousMonth()">‹</button>
+              <button onclick="nextMonth()">›</button>
+            </div>
+          </div>
+
+          <div class="mini-weekdays">
+            <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+          </div>
+
+          <div id="miniCalendarGrid" class="mini-calendar-grid"></div>
+
+          <div class="mini-legend">
+            <span><i class="dot pink"></i><b id="miniTasksCount">0</b> tareas hoy</span>
+            <span><i class="dot purple"></i><b id="miniEventsCount">0</b> eventos hoy</span>
+            <span><i class="dot peach"></i><b id="miniWaitingCount">0</b> pendientes</span>
+          </div>
+        </section>
+      </div>
+
+      <div class="sidebar-note">
+        <span>🌸</span>
+        <div>
+          <strong>Organiza con calma.</strong>
+          <p>Avanza a tu ritmo.</p>
+        </div>
+        <button aria-label="Favorito">♡</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="workspace">
+
+      <header class="topbar">
+        <div class="search">
+          <span>⌕</span>
+          <input id="searchInput" type="text" placeholder="Buscar en Bloom..." />
+        </div>
+
+        <div class="topbar-actions">
+          <button id="themeBtn" class="icon-button" aria-label="Cambiar tema">☼</button>
+          <button id="notificationBtn" class="icon-button notification-button" aria-label="Notificaciones">
+            ♡
+            <small id="notificationCount">0</small>
+          </button>
+
+          <div id="notificationPanel" class="notification-panel hidden">
+            <div class="notification-header">
+              <h3>Notificaciones</h3>
+              <button onclick="toggleNotifications()">×</button>
+            </div>
+
+            <div id="notificationList" class="notification-list"></div>
+          </div>
+        </div>
+      </header>
+
+      <section class="workspace-view active" id="view-home">
+
+        <section class="hero">
+          <div>
+            <h2 id="greeting">Buenos días 🌸</h2>
+            <p id="heroSubtitle">Hoy es un buen día para avanzar con calma.</p>
+            <span id="todayDate" class="current-date">Cargando fecha...</span>
+          </div>
+
+          <div class="hero-art" aria-hidden="true">
+            <span></span>
+          </div>
+        </section>
+
+        <section class="metrics-grid">
+          <article class="metric-card clickable-card" onclick="openMetricView('today')">
+            <div class="metric-icon pink">☑</div>
+            <div>
+              <p>Tareas hoy</p>
+              <h3 id="metricTasks">0</h3>
+              <span id="metricCompleted">0 completadas</span>
+            </div>
+          </article>
+
+          <article class="metric-card clickable-card" onclick="openMetricView('progress')">
+            <div class="metric-icon purple">◷</div>
+            <div>
+              <p>En progreso</p>
+              <h3 id="metricProgress">0</h3>
+              <span>en progreso</span>
+            </div>
+          </article>
+
+          <article class="metric-card clickable-card" onclick="openMetricView('pending')">
+            <div class="metric-icon peach">▱</div>
+            <div>
+              <p>Pendientes</p>
+              <h3 id="metricWaiting">0</h3>
+              <span>tareas pendientes</span>
+            </div>
+          </article>
+
+          <article class="metric-card clickable-card" onclick="openMetricView('ideas')">
+            <div class="metric-icon blue">♙</div>
+            <div>
+              <p>Ideas</p>
+              <h3 id="metricIdeas">0</h3>
+              <span>guardadas</span>
+            </div>
+          </article>
+        </section>
+
+        <section class="dashboard-grid">
+
+          <article class="panel tasks-panel">
+            <div class="panel-header">
+              <h3>Tareas de hoy</h3>
+              <button onclick="setView('today')">Ver todas</button>
+            </div>
+
+            <div id="taskList" class="task-list"></div>
+
+            <div class="inline-add">
+              <button onclick="focusInput('taskInput')">＋ Añadir nueva tarea</button>
+              <kbd>⌘ N</kbd>
+            </div>
+          </article>
+
+          <article class="panel agenda-panel">
+            <div class="panel-header">
+              <h3>Agenda</h3>
+              <button onclick="setView('calendar')">Ver calendario</button>
+            </div>
+
+            <div class="agenda-header">
+              <strong id="agendaDate">Hoy</strong>
+
+              <div>
+                <button onclick="previousMonth()">‹</button>
+                <button onclick="nextMonth()">›</button>
+              </div>
+            </div>
+
+            <div id="agendaList" class="agenda-list"></div>
+          </article>
+
+          <article class="panel activity-panel">
+            <div class="panel-header">
+              <h3>Actividad reciente</h3>
+              <button onclick="setView('activity')">Ver todas</button>
+            </div>
+
+            <div id="activityList" class="activity-list"></div>
+          </article>
+
+          <article class="quote-card">
+            <div>
+              <h3>Respira. Enfócate.</h3>
+              <p>Pequeños pasos todos los días crean grandes resultados.</p>
+            </div>
+
+            <span>♡</span>
+          </article>
+
+
+          <article class="panel postits-panel">
+            <div class="panel-header">
+              <h3>Post-it</h3>
+              <button onclick="focusInput('postitInput')">Añadir nota</button>
+            </div>
+
+            <div class="postit-form">
+              <input id="postitInput" placeholder="Información importante siempre visible..." />
+
+              <select id="postitColor">
+                <option value="pink">Rosa</option>
+                <option value="lavender">Lavanda</option>
+                <option value="butter">Crema</option>
+                <option value="mint">Menta</option>
+                <option value="sky">Azul</option>
+              </select>
+
+              <button onclick="addPostit()">Guardar</button>
+            </div>
+
+            <div id="postitList" class="postit-list"></div>
+          </article>
+
+
+        </section>
+      </section>
+
+
+      <!-- FOCUS -->
+      <section class="workspace-view focus-view" id="view-focus">
+        <section class="focus-shell">
+          <div class="focus-brand">
+            <span>🌸</span>
+            <p>Bloom Focus</p>
+          </div>
+
+          <h2>¿En qué quieres trabajar?</h2>
+          <p class="focus-subtitle">Elige una tarea y deja que Bloom quite el ruido por un rato.</p>
+
+          <div id="focusPickList" class="focus-pick-list"></div>
+
+          <div class="focus-timer">
+            <button onclick="setFocusMinutes(25)">25 min</button>
+            <button onclick="setFocusMinutes(45)">45 min</button>
+            <button onclick="setFocusMinutes(60)">60 min</button>
+          </div>
+
+          <div class="focus-counter" id="focusCounter">25:00</div>
+
+          <div class="focus-actions">
+            <button onclick="startFocusSession()">Empezar sesión</button>
+            <button onclick="pauseFocusSession()">Pausar</button>
+            <button onclick="finishFocusSession()">Finalizar</button>
+          </div>
+
+          <div id="focusSessionSummary" class="focus-session-summary hidden"></div>
+        </section>
+      </section>
+
+      <!-- TODAY -->
+      <section class="workspace-view" id="view-today">
+        <section class="view-hero compact">
+          <p>Espacio</p>
+          <h2>Hoy</h2>
+          <span>Tu mesa de trabajo para avanzar con claridad.</span>
+        </section>
+
+        <section class="two-column">
+          <article class="panel focus-panel">
+            <div class="panel-header">
+              <h3>En foco</h3>
+              <span id="focusPriority">Prioridad</span>
+            </div>
+
+            <h2 id="focusTaskTitle">Todo listo por ahora</h2>
+            <p id="focusTaskText">Añade una tarea para empezar.</p>
+
+            <button class="primary-button" onclick="completeFocusTask()">Completar →</button>
+          </article>
+
+          <article class="panel intention-panel">
+            <div class="panel-header">
+              <h3>Objetivo del día</h3>
+              <span>Brújula</span>
+            </div>
+
+            <div class="input-row" id="intentionForm">
+              <input id="intentionInput" placeholder="¿Qué quieres conseguir hoy?" />
+              <button onclick="saveIntention()">Guardar</button>
+            </div>
+
+            <div id="intentionView" class="intention-view hidden">
+              <div>
+                <span>✿</span>
+                <h3 id="intentionText"></h3>
+              </div>
+
+              <div class="small-actions">
+                <button onclick="completeIntention()">Completar</button>
+                <button onclick="editIntention()">Editar</button>
+                <button onclick="clearIntention()">Eliminar</button>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h3>Próximas acciones</h3>
+            <span>Arrastra para ordenar</span>
+          </div>
+
+          <div class="input-row">
+            <input id="taskInput" placeholder="Nueva tarea..." />
+            <select id="taskPriorityInput">
+              <option value="high">Alta</option>
+              <option value="medium" selected>Media</option>
+              <option value="low">Baja</option>
+            </select>
+
+            <select id="taskStatusInput">
+              <option value="pending" selected>Pendiente</option>
+              <option value="progress">En progreso</option>
+            </select>
+
+            <button onclick="addTask()">Añadir</button>
+          </div>
+
+          <div id="taskListFull" class="task-list large"></div>
+        </article>
+      </section>
+
+      <!-- PRIORITIES -->
+      <section class="workspace-view" id="view-priorities">
+        <section class="view-hero compact">
+          <p>Prioridades</p>
+          <h2>Lo importante primero</h2>
+          <span>Bloom ordena por prioridad para que sepas por dónde empezar.</span>
+        </section>
+
+        <article class="panel">
+          <div id="priorityList" class="task-list large"></div>
+        </article>
+      </section>
+
+
+      <!-- STATUS -->
+      <section class="workspace-view" id="view-status">
+        <section class="view-hero compact">
+          <p id="statusEyebrow">Estado</p>
+          <h2 id="statusTitle">Tareas</h2>
+          <span id="statusDescription">Tareas filtradas por estado.</span>
+        </section>
+
+        <article class="panel">
+          <div class="panel-header">
+            <h3 id="statusPanelTitle">Tareas</h3>
+            <span>Cambia estado desde cada tarea</span>
+          </div>
+
+          <div id="statusTaskList" class="task-list large"></div>
+        </article>
+      </section>
+
+      <!-- ACTIVITY -->
+      <section class="workspace-view" id="view-activity">
+        <section class="view-hero compact">
+          <p>Diario</p>
+          <h2>Actividad</h2>
+          <span>Todo lo que ha pasado hoy en Bloom.</span>
+        </section>
+
+        <article class="panel activity-page-panel">
+          <div id="activityListFull" class="activity-list full"></div>
+        </article>
+      </section>
+
+      <!-- BLOOM LIBRARY -->
+      <section id="view-templates" class="workspace-view">
+        <div class="view-hero compact">
+          <p>Biblioteca</p>
+          <h2>Todo tu archivo, siempre a mano.</h2>
+          <span>Importa documentos reales desde tu ordenador, organízalos por carpetas, etiquetas y descárgalos cuando los necesites.</span>
+        </div>
+
+        <div class="library-layout">
+          <aside class="library-sidebar panel">
+            <div class="panel-header">
+              <h3>Biblioteca</h3>
+              <button onclick="openLibraryImport()">+ Importar</button>
+            </div>
+
+            <button class="library-filter active" data-library-filter="all" onclick="setLibraryFilter('all')">
+              <span>Todos</span><b id="libraryCountAll">0</b>
+            </button>
+            <button class="library-filter" data-library-filter="favorites" onclick="setLibraryFilter('favorites')">
+              <span>Favoritos</span><b id="libraryCountFavorites">0</b>
+            </button>
+            <button class="library-filter" data-library-filter="recent" onclick="setLibraryFilter('recent')">
+              <span>Recientes</span><b id="libraryCountRecent">0</b>
+            </button>
+
+            <div class="library-folder-title">Carpetas</div>
+
+            <div id="libraryFolderList" class="library-folder-list"></div>
+
+            <button class="library-repair-button" onclick="resetLibraryFolders()">Reparar carpetas</button>
+
+            <div class="library-folder-form">
+              <input id="libraryFolderInput" type="text" placeholder="Nueva carpeta..." />
+              <button onclick="addLibraryFolder()">Crear</button>
+            </div>
+          </aside>
+
+          <section class="library-main panel">
+            <div class="library-toolbar">
+              <div>
+                <p class="eyebrow-mini">Bloom Library</p>
+                <h3 id="libraryTitle">Todos los archivos</h3>
+              </div>
+
+              <div class="library-toolbar-actions">
+                <input id="librarySearchInput" type="search" placeholder="Buscar documentos..." oninput="renderLibrary()" />
+                <button id="libraryGridBtn" class="active" onclick="setLibraryViewMode('grid')">Cuadrícula</button>
+                <button id="libraryListBtn" onclick="setLibraryViewMode('list')">Lista</button>
+              </div>
+            </div>
+
+            <div class="library-dropzone" id="libraryDropzone">
+              <input id="libraryFileInput" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.webp,.svg,.txt,.md,.zip" />
+              <div>
+                <strong>Arrastra archivos aquí o haz clic para importar</strong>
+                <span>PDF, Word, Excel, PowerPoint, imágenes, texto, ZIP...</span>
+              </div>
+            </div>
+
+            <div id="libraryList" class="library-grid"></div>
+          </section>
+        </div>
+      </section>
+
+<!-- IDEAS -->
+      <section class="workspace-view" id="view-ideas">
+        <section class="view-hero compact">
+          <p>Inbox</p>
+          <h2>Ideas</h2>
+          <span>Captura pensamientos antes de que se escapen.</span>
+        </section>
+
+        <article class="panel">
+          <div class="input-row">
+            <input id="ideaInput" placeholder="¿Qué no quieres olvidar?" />
+            <button onclick="addIdea()">Guardar</button>
+          </div>
+
+          <div id="ideaList" class="idea-list"></div>
+        </article>
+      </section>
+
+      <!-- CALENDAR -->
+      <section class="workspace-view" id="view-calendar">
+        <section class="view-hero compact">
+          <p>Planificación</p>
+          <h2>Calendario</h2>
+          <span>Haz clic en un día para añadir tareas, eventos o notas.</span>
+        </section>
+
+        <article class="panel calendar-panel">
+          <div class="calendar-header">
+            <button onclick="previousMonth()">←</button>
+            <h3 id="calendarMonthLabel">Mes</h3>
+            <button onclick="nextMonth()">→</button>
+          </div>
+
+          <div class="calendar-weekdays">
+            <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+          </div>
+
+          <div id="calendarGrid" class="calendar-grid"></div>
+
+          <div id="calendarEditor" class="calendar-editor hidden">
+            <div>
+              <p id="selectedDateLabel">Selecciona un día</p>
+              <h4>Añadir al calendario</h4>
+            </div>
+
+            <div class="input-row calendar-input-row">
+              <input id="calendarInput" placeholder="Ej: reunión, llamada, entrega..." />
+
+              <select id="calendarType">
+                <option value="event">Evento</option>
+                <option value="task">Tarea</option>
+                <option value="note">Nota</option>
+              </select>
+
+              <button onclick="addCalendarItem()">Guardar</button>
+            </div>
+
+            <div id="selectedDayItems" class="selected-day-items"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- CLIENTS -->
+      <section class="workspace-view" id="view-clients">
+        <section class="view-hero compact">
+          <p>Directorio</p>
+          <h2 id="clientsViewTitle">Empresas</h2>
+          <span>Guarda datos de contacto, notas y seguimiento.</span>
+        </section>
+
+        <article class="panel clients-panel">
+          <div class="panel-header">
+            <h3 id="clientsPanelTitle">Empresas</h3>
+            <button onclick="renameCollection()">Cambiar nombre</button>
+          </div>
+
+          <div class="client-form">
+            <input id="clientNameInput" placeholder="Nombre / empresa..." />
+            <input id="clientContactInput" placeholder="Persona de contacto..." />
+            <input id="clientPhoneInput" placeholder="Teléfono..." />
+            <input id="clientEmailInput" placeholder="Correo..." />
+            <input id="clientAddressInput" placeholder="Dirección..." />
+            <textarea id="clientNotesInput" placeholder="Notas..."></textarea>
+
+            <button onclick="addClient()">Guardar ficha</button>
+          </div>
+
+          <div id="clientList" class="client-list"></div>
+        </article>
+      </section>
+
+      <!-- ARCHIVE -->
+      <section class="workspace-view" id="view-archive">
+        <section class="view-hero compact">
+          <p>Archivo</p>
+          <h2>Archivo</h2>
+          <span>Tareas completadas y elementos cerrados.</span>
+        </section>
+
+        <article class="panel">
+          <div id="archiveList" class="task-list large"></div>
+        </article>
+      </section>
+
+      <!-- WAITING -->
+      <section class="workspace-view" id="view-waiting">
+        <section class="view-hero compact">
+          <p>Seguimiento</p>
+          <h2>Esperando</h2>
+          <span>Todo lo que depende de otras personas.</span>
+        </section>
+
+        <article class="panel">
+          <div class="input-row">
+            <input id="waitingInput" placeholder="¿Qué estás esperando?" />
+            <button onclick="addWaiting()">Añadir</button>
+          </div>
+
+          <div id="waitingList" class="waiting-list"></div>
+        </article>
+      </section>
+
+
+      <!-- SETTINGS -->
+      <section class="workspace-view" id="view-settings">
+        <section class="view-hero compact">
+          <p>Centro Bloom</p>
+          <h2>Ajustes útiles</h2>
+          <span>Controla cómo trabaja Bloom contigo.</span>
+        </section>
+
+        <section class="settings-grid">
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Apariencia</h3>
+              <span>Estilo</span>
+            </div>
+
+            <div class="settings-form">
+              <label>
+                Acento visual
+                <select id="accentInput">
+                  <option value="pink">Bloom rosa</option>
+                  <option value="lavender">Lavanda</option>
+                  <option value="sage">Salvia</option>
+                  <option value="peach">Melocotón</option>
+                </select>
+              </label>
+
+              <label>
+                Tamaño de interfaz
+                <select id="densityInput">
+                  <option value="airy">Amplia</option>
+                  <option value="compact">Compacta</option>
+                </select>
+              </label>
+
+              <label>
+                Animaciones
+                <select id="animationsInput">
+                  <option value="on">Activadas</option>
+                  <option value="off">Reducidas</option>
+                </select>
+              </label>
+
+              <button onclick="saveSettings()">Guardar apariencia</button>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Productividad</h3>
+              <span>Comportamiento</span>
+            </div>
+
+            <div class="settings-checks">
+              <label><input type="checkbox" id="hideCompletedInput" /> Ocultar tareas completadas</label>
+              <label><input type="checkbox" id="showCalendarHomeInput" /> Mostrar agenda en inicio</label>
+              <label><input type="checkbox" id="showActivityHomeInput" /> Mostrar actividad en inicio</label>
+              <label><input type="checkbox" id="confirmDeleteInput" /> Confirmar antes de eliminar</label>
+            </div>
+
+            <button class="settings-save" onclick="saveSettings()">Guardar productividad</button>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Directorio</h3>
+              <span>Empresas / clientes</span>
+            </div>
+
+            <div class="settings-form">
+              <label>
+                Nombre de la sección
+                <select id="collectionLabelSelect">
+                  <option value="Empresas">Empresas</option>
+                  <option value="Clientes">Clientes</option>
+                  <option value="Usuarios">Usuarios</option>
+                  <option value="Interesados">Interesados</option>
+                  <option value="Contactos">Contactos</option>
+                  <option value="Expedientes">Expedientes</option>
+                </select>
+              </label>
+
+              <button onclick="saveSettings()">Guardar directorio</button>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <h3>Copias de seguridad</h3>
+              <span>Exportar / importar</span>
+            </div>
+
+            <div class="settings-actions">
+              <button onclick="downloadBloomBackup()">Descargar backup</button>
+              <label class="import-label">
+                Importar backup
+                <input id="importInput" type="file" accept="application/json" onchange="importBloomData(event)" />
+              </label>
+              <button onclick="resetDemoData()">Resetear Bloom</button>
+            </div>
+
+            <textarea id="exportOutput" placeholder="También puedes generar una copia en texto..." readonly></textarea>
+          </article>
+
+          <article class="panel stats-panel">
+            <div class="panel-header">
+              <h3>Bloom esta semana</h3>
+              <span>Resumen suave</span>
+            </div>
+
+            <div id="weeklyStats" class="weekly-stats"></div>
+          </article>
+        </section>
+      </section>
+
+    </main>
+  </div>
+
+  
+
+  <!-- LIBRARY FOLDER MODAL -->
+  <div id="libraryFolderModal" class="modal hidden">
+    <div class="modal-card library-folder-modal-card">
+      <div class="modal-header">
+        <h3>Editar carpeta</h3>
+        <button onclick="closeLibraryFolderEditor()">×</button>
+      </div>
+
+      <div class="modal-grid">
+        <label>
+          Nombre
+          <input id="libraryFolderNameEdit" type="text" placeholder="Nombre de la carpeta..." />
+        </label>
+
+        <label>
+          Icono
+          <input id="libraryFolderIconEdit" type="text" maxlength="2" placeholder="📁" />
+        </label>
+
+        <label>
+          Color
+          <select id="libraryFolderColorEdit">
+            <option value="pink">Rosa</option>
+            <option value="purple">Lavanda</option>
+            <option value="peach">Melocotón</option>
+            <option value="blue">Azul</option>
+            <option value="green">Verde</option>
+          </select>
+        </label>
+
+        <label>
+          Fijado
+          <select id="libraryFolderPinnedEdit">
+            <option value="normal">Normal</option>
+            <option value="pinned">Fijada arriba</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="modal-actions wrap">
+        <button class="secondary-button" onclick="saveLibraryFolderEditor()">Guardar cambios</button>
+        <button class="danger-button" onclick="deleteLibraryFolder()">Eliminar carpeta</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- LIBRARY IMPORT MODAL -->
+  <div id="libraryImportModal" class="modal hidden">
+    <div class="modal-card library-modal-card">
+      <div class="modal-header">
+        <h3>Importar a Biblioteca</h3>
+        <button onclick="closeLibraryImport()">×</button>
+      </div>
+
+      <div class="library-import-preview">
+        <div class="library-import-icon" id="libraryImportIcon">📄</div>
+        <div>
+          <strong id="libraryImportName">Archivo seleccionado</strong>
+          <span id="libraryImportMeta">Selecciona un archivo para continuar</span>
+        </div>
+      </div>
+
+      <div class="modal-grid">
+        <label>
+          Nombre
+          <input id="libraryNameInput" type="text" placeholder="Nombre del documento..." />
+        </label>
+
+        <label>
+          Carpeta
+          <select id="libraryFolderSelect"></select>
+        </label>
+
+        <label>
+          Etiquetas
+          <input id="libraryTagsInput" type="text" placeholder="contrato, factura, portfolio..." />
+        </label>
+
+        <label>
+          Asociar a empresa
+          <select id="libraryClientSelect"></select>
+        </label>
+
+        <label class="wide">
+          Notas
+          <textarea id="libraryNotesInput" placeholder="Notas, contexto o uso recomendado..."></textarea>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="secondary-button" onclick="closeLibraryImport()">Cancelar</button>
+        <button class="primary-button" onclick="saveLibraryImport()">Guardar en Biblioteca</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIBRARY DETAIL MODAL -->
+  <div id="libraryDetailModal" class="modal hidden">
+    <div class="modal-card library-modal-card">
+      <div class="modal-header">
+        <h3 id="libraryDetailTitle">Documento</h3>
+        <button onclick="closeLibraryDetail()">×</button>
+      </div>
+
+      <div id="libraryPreview" class="library-preview"></div>
+
+      <div class="modal-grid">
+        <label>
+          Nombre
+          <input id="libraryEditName" type="text" />
+        </label>
+
+        <label>
+          Carpeta
+          <select id="libraryEditFolder"></select>
+        </label>
+
+        <label>
+          Etiquetas
+          <input id="libraryEditTags" type="text" />
+        </label>
+
+        <label>
+          Asociar a empresa
+          <select id="libraryEditClient"></select>
+        </label>
+
+        <label class="wide">
+          Notas
+          <textarea id="libraryEditNotes"></textarea>
+        </label>
+      </div>
+
+      <div class="modal-actions wrap">
+        <button class="secondary-button" onclick="toggleLibraryFavorite()">Favorito</button>
+        <button class="secondary-button" onclick="downloadLibraryFile()">Descargar</button>
+        <button class="secondary-button" onclick="saveLibraryDetails()">Guardar cambios</button>
+        <button class="danger-button" onclick="deleteLibraryFile()">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="toast" class="toast">Guardado 🌸</div>
+
+  <script src="script.js?v=12-simple"></script>
+
+  <div id="taskEditorModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Editar tarea</h3>
+        <button onclick="closeTaskEditor()">×</button>
+      </div>
+
+      <div class="settings-form">
+        <label>
+          Tarea
+          <input id="editTaskText" />
+        </label>
+
+        <label>
+          Prioridad
+          <select id="editTaskPriority">
+            <option value="high">Alta</option>
+            <option value="medium">Media</option>
+            <option value="low">Baja</option>
+          </select>
+        </label>
+
+        <label>
+          Estado
+          <select id="editTaskStatus">
+            <option value="pending">Pendiente</option>
+            <option value="progress">En progreso</option>
+            <option value="done">Completada</option>
+          </select>
+        </label>
+
+        <label>
+          Fecha
+          <input id="editTaskDate" type="date" />
+        </label>
+
+        <label>
+          Hora / recordatorio
+          <input id="editTaskTime" type="time" />
+        </label>
+
+        <label>
+          Vincular a empresa
+          <select id="editTaskClient"></select>
+        </label>
+
+        <label>
+          Notas
+          <textarea id="editTaskNotes"></textarea>
+        </label>
+
+        <button onclick="saveTaskEditor()">Guardar cambios</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
