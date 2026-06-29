@@ -16,8 +16,17 @@ const STORAGE = {
   postits: "bloom_v073_postits",
   navLabels: "bloom_v06_nav_labels",
   collectionLabel: "bloom_v07_collection_label",
-  templates: "bloom_v09_templates"
+  templates: "bloom_v09_templates",
+  supabase: "bloom_workspace_supabase"
 };
+
+const WORKSPACE_SUPABASE_DEFAULT_URL = "https://wmvalzkkoivfwhhwhplw.supabase.co";
+const WORKSPACE_SUPABASE_DEFAULT_KEY = "sb_publishable_fH2h9fGmXxTT5b9LMCfeQg_80RawgWH";
+const WORKSPACE_CLOUD_TABLE = "bloom_crm_backups";
+const WORKSPACE_CLOUD_ID = "main-workspace";
+
+let workspaceCloudTimer = null;
+let workspaceCloudLoading = false;
 
 let currentView = "home";
 let editingTaskId = null;
@@ -2966,3 +2975,436 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
 loadLibraryFiles().then(() => {
   repairLibraryFolderReferences().then(() => renderLibrary());
 });
+
+
+
+/* =====================
+   SUPABASE CLOUD SYNC · V13
+===================== */
+
+function getWorkspaceSupabaseConfig() {
+  const saved = getStorage(STORAGE.supabase, null);
+  return saved || {
+    url: WORKSPACE_SUPABASE_DEFAULT_URL,
+    key: WORKSPACE_SUPABASE_DEFAULT_KEY
+  };
+}
+
+function setWorkspaceCloudStatus(text, mode = "") {
+  const el = document.getElementById("cloudWorkspaceStatus");
+  if (!el) return;
+  el.textContent = text;
+  el.className = mode;
+}
+
+function workspaceSnapshot() {
+  return {
+    version: 13,
+    updatedAt: new Date().toISOString(),
+    tasks,
+    waiting,
+    ideas,
+    activity,
+    calendarItems,
+    clients,
+    postits,
+    templates,
+    intention,
+    intentionTaskId,
+    collectionLabel,
+    navLabels,
+    settings
+  };
+}
+
+function applyWorkspaceSnapshot(data) {
+  if (!data) return false;
+  tasks = Array.isArray(data.tasks) ? data.tasks : tasks;
+  waiting = Array.isArray(data.waiting) ? data.waiting : waiting;
+  ideas = Array.isArray(data.ideas) ? data.ideas : ideas;
+  activity = Array.isArray(data.activity) ? data.activity : activity;
+  calendarItems = Array.isArray(data.calendarItems) ? data.calendarItems : calendarItems;
+  clients = Array.isArray(data.clients) ? data.clients : clients;
+  postits = Array.isArray(data.postits) ? data.postits : postits;
+  templates = Array.isArray(data.templates) ? data.templates : templates;
+  intention = typeof data.intention === "string" ? data.intention : intention;
+  intentionTaskId = Number(data.intentionTaskId) || null;
+  collectionLabel = data.collectionLabel || collectionLabel;
+  navLabels = data.navLabels || navLabels;
+  settings = data.settings || settings;
+  saveAllLocalOnly();
+  return true;
+}
+
+async function workspaceCloudSave(silent = false) {
+  const cfg = getWorkspaceSupabaseConfig();
+  if (!cfg.url || !cfg.key) {
+    setWorkspaceCloudStatus("Configura Supabase", "warn");
+    if (!silent) showToast("Configura Supabase en Ajustes");
+    return false;
+  }
+
+  try {
+    setWorkspaceCloudStatus("Sincronizando...", "warn");
+    const response = await fetch(`${cfg.url}/rest/v1/${WORKSPACE_CLOUD_TABLE}`, {
+      method: "POST",
+      headers: {
+        "apikey": cfg.key,
+        "Authorization": `Bearer ${cfg.key}`,
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=minimal"
+      },
+      body: JSON.stringify({
+        id: WORKSPACE_CLOUD_ID,
+        data: workspaceSnapshot(),
+        updated_at: new Date().toISOString()
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+    setWorkspaceCloudStatus("Nube guardada", "ok");
+    if (!silent) showToast("Bloom Workspace guardado en nube 🌸");
+    return true;
+  } catch (error) {
+    console.error("workspaceCloudSave", error);
+    setWorkspaceCloudStatus("Error nube", "error");
+    if (!silent) showToast("No se pudo guardar en Supabase");
+    return false;
+  }
+}
+
+async function workspaceCloudLoad(silent = false) {
+  const cfg = getWorkspaceSupabaseConfig();
+  if (!cfg.url || !cfg.key) {
+    setWorkspaceCloudStatus("Configura Supabase", "warn");
+    if (!silent) showToast("Configura Supabase en Ajustes");
+    return false;
+  }
+
+  try {
+    workspaceCloudLoading = true;
+    setWorkspaceCloudStatus("Cargando nube...", "warn");
+    const response = await fetch(`${cfg.url}/rest/v1/${WORKSPACE_CLOUD_TABLE}?id=eq.${WORKSPACE_CLOUD_ID}&select=data`, {
+      method: "GET",
+      headers: {
+        "apikey": cfg.key,
+        "Authorization": `Bearer ${cfg.key}`,
+        "Accept": "application/json"
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error(await response.text());
+    }
+
+    const rows = await response.json();
+    const data = rows?.[0]?.data;
+    if (!data) {
+      setWorkspaceCloudStatus("Sin copia nube", "warn");
+      if (!silent) showToast("Todavía no hay datos en la nube");
+      return false;
+    }
+
+    applyWorkspaceSnapshot(data);
+    renderAll();
+    renderNavLabels();
+    setWorkspaceCloudStatus("Nube cargada", "ok");
+    if (!silent) showToast("Datos cargados desde Supabase 🌸");
+    return true;
+  } catch (error) {
+    console.error("workspaceCloudLoad", error);
+    setWorkspaceCloudStatus("Error nube", "error");
+    if (!silent) showToast("No se pudo cargar desde Supabase");
+    return false;
+  } finally {
+    setTimeout(() => { workspaceCloudLoading = false; }, 500);
+  }
+}
+
+function scheduleWorkspaceCloudSave() {
+  if (workspaceCloudLoading) return;
+  const cfg = getWorkspaceSupabaseConfig();
+  if (!cfg.url || !cfg.key) {
+    setWorkspaceCloudStatus("Guardado local", "warn");
+    return;
+  }
+  clearTimeout(workspaceCloudTimer);
+  setWorkspaceCloudStatus("Pendiente de nube", "warn");
+  workspaceCloudTimer = setTimeout(() => workspaceCloudSave(true), 1400);
+}
+
+function workspaceHasLocalData() {
+  return Boolean(
+    tasks.length ||
+    waiting.length ||
+    ideas.length ||
+    activity.length ||
+    calendarItems.length ||
+    clients.length ||
+    postits.length ||
+    templates.length
+  );
+}
+
+async function workspaceAutoLoadIfEmpty() {
+  const alreadyAsked = sessionStorage.getItem("bloom_workspace_auto_load_checked");
+  if (alreadyAsked) return;
+  sessionStorage.setItem("bloom_workspace_auto_load_checked", "1");
+
+  const onlySeedData =
+    tasks.length <= 5 &&
+    clients.length === 0 &&
+    postits.length === 0 &&
+    templates.length === 0 &&
+    calendarItems.length === 0;
+
+  if (onlySeedData) {
+    await workspaceCloudLoad(true);
+  }
+}
+
+function saveWorkspaceSupabaseConfig() {
+  const url = document.getElementById("workspaceSupabaseUrl")?.value.trim();
+  const key = document.getElementById("workspaceSupabaseKey")?.value.trim();
+  setStorage(STORAGE.supabase, {
+    url: url || WORKSPACE_SUPABASE_DEFAULT_URL,
+    key: key || WORKSPACE_SUPABASE_DEFAULT_KEY
+  });
+  setWorkspaceCloudStatus("Nube configurada", "ok");
+  showToast("Configuración Supabase guardada 🌸");
+}
+
+function fillWorkspaceSupabaseInputs() {
+  const cfg = getWorkspaceSupabaseConfig();
+  const url = document.getElementById("workspaceSupabaseUrl");
+  const key = document.getElementById("workspaceSupabaseKey");
+  if (url) url.value = cfg.url || "";
+  if (key) key.value = cfg.key || "";
+  setWorkspaceCloudStatus(cfg.url && cfg.key ? "Nube configurada" : "Guardado local", cfg.url && cfg.key ? "ok" : "warn");
+}
+
+function downloadWorkspaceSchemaSQL() {
+  const sql = `create table if not exists bloom_workspace_backups (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+
+alter table bloom_workspace_backups enable row level security;
+
+create policy "public read bloom workspace backup"
+on bloom_workspace_backups
+for select
+to anon
+using (true);
+
+create policy "public insert bloom workspace backup"
+on bloom_workspace_backups
+for insert
+to anon
+with check (true);
+
+create policy "public update bloom workspace backup"
+on bloom_workspace_backups
+for update
+to anon
+using (true)
+with check (true);`;
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([sql], { type: "text/sql;charset=utf-8" }));
+  a.download = "bloom-workspace-supabase-schema.sql";
+  a.click();
+}
+
+async function workspaceCloudDiagnostic() {
+  const ok = await workspaceCloudSave(true);
+  alert(ok
+    ? "Diagnóstico OK: Bloom Workspace puede escribir en Supabase."
+    : "Error: revisa la tabla bloom_workspace_backups y sus policies en Supabase."
+  );
+}
+
+const saveAllLocalOnly = saveAll;
+saveAll = function saveAllWithCloud() {
+  saveAllLocalOnly();
+  scheduleWorkspaceCloudSave();
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+  fillWorkspaceSupabaseInputs();
+  document.getElementById("workspaceSaveCloudBtn")?.addEventListener("click", () => workspaceCloudSave(false));
+  document.getElementById("workspaceLoadCloudBtn")?.addEventListener("click", () => workspaceCloudLoad(false));
+  document.getElementById("workspaceSaveSupabaseConfigBtn")?.addEventListener("click", saveWorkspaceSupabaseConfig);
+  document.getElementById("workspaceDownloadSchemaBtn")?.addEventListener("click", downloadWorkspaceSchemaSQL);
+  document.getElementById("workspaceCloudDiagnosticBtn")?.addEventListener("click", workspaceCloudDiagnostic);
+  setTimeout(workspaceAutoLoadIfEmpty, 900);
+});
+
+
+
+/* =====================
+   WORKSPACE CLOUD FIX V14
+   Uses the existing Bloom CRM table: bloom_crm_backups
+===================== */
+
+function workspaceCloudErrorMessage(error) {
+  const text = String(error?.message || error || "");
+  if (text.includes("404") || text.includes("relation") || text.includes("bloom_crm_backups")) {
+    return "No encuentro la tabla bloom_crm_backups en Supabase.";
+  }
+  if (text.includes("401") || text.includes("403") || text.includes("permission") || text.includes("policy")) {
+    return "Supabase rechaza el guardado. Revisa las policies RLS para anon.";
+  }
+  if (text.includes("Failed to fetch") || text.includes("NetworkError")) {
+    return "No hay conexión o GitHub/Supabase bloqueó la petición.";
+  }
+  return text || "Error desconocido de Supabase.";
+}
+
+// Override cloud save/load with better diagnostics and existing CRM table
+workspaceCloudSave = async function workspaceCloudSaveV14(silent = false) {
+  const cfg = getWorkspaceSupabaseConfig();
+  if (!cfg.url || !cfg.key) {
+    setWorkspaceCloudStatus("Configura Supabase", "warn");
+    if (!silent) showToast("Configura Supabase en Ajustes");
+    return false;
+  }
+
+  try {
+    setWorkspaceCloudStatus("Sincronizando...", "warn");
+    const response = await fetch(`${cfg.url}/rest/v1/bloom_crm_backups`, {
+      method: "POST",
+      headers: {
+        "apikey": cfg.key,
+        "Authorization": `Bearer ${cfg.key}`,
+        "Content-Type": "application/json",
+        "Prefer": "resolution=merge-duplicates,return=representation"
+      },
+      body: JSON.stringify({
+        id: "bloom-workspace-main",
+        data: workspaceSnapshot(),
+        updated_at: new Date().toISOString()
+      })
+    });
+
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(`${response.status}: ${text}`);
+    }
+
+    localStorage.setItem("bloom_workspace_last_cloud_error", "");
+    setWorkspaceCloudStatus("Nube guardada", "ok");
+    if (!silent) showToast("Bloom Workspace guardado en nube 🌸");
+    return true;
+  } catch (error) {
+    console.error("workspaceCloudSaveV14", error);
+    const message = workspaceCloudErrorMessage(error);
+    localStorage.setItem("bloom_workspace_last_cloud_error", message);
+    setWorkspaceCloudStatus("Error nube", "error");
+    if (!silent) alert("No se pudo guardar en Supabase:\n\n" + message);
+    return false;
+  }
+};
+
+workspaceCloudLoad = async function workspaceCloudLoadV14(silent = false) {
+  const cfg = getWorkspaceSupabaseConfig();
+  if (!cfg.url || !cfg.key) {
+    setWorkspaceCloudStatus("Configura Supabase", "warn");
+    if (!silent) showToast("Configura Supabase en Ajustes");
+    return false;
+  }
+
+  try {
+    workspaceCloudLoading = true;
+    setWorkspaceCloudStatus("Cargando nube...", "warn");
+    const response = await fetch(`${cfg.url}/rest/v1/bloom_crm_backups?id=eq.bloom-workspace-main&select=data`, {
+      method: "GET",
+      headers: {
+        "apikey": cfg.key,
+        "Authorization": `Bearer ${cfg.key}`,
+        "Accept": "application/json"
+      }
+    });
+
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(`${response.status}: ${text}`);
+    }
+
+    const rows = await response.json();
+    const data = rows?.[0]?.data;
+    if (!data) {
+      setWorkspaceCloudStatus("Sin copia nube", "warn");
+      if (!silent) showToast("Todavía no hay datos de Workspace en la nube");
+      return false;
+    }
+
+    applyWorkspaceSnapshot(data);
+    renderAll();
+    renderNavLabels();
+    setWorkspaceCloudStatus("Nube cargada", "ok");
+    if (!silent) showToast("Datos cargados desde Supabase 🌸");
+    return true;
+  } catch (error) {
+    console.error("workspaceCloudLoadV14", error);
+    const message = workspaceCloudErrorMessage(error);
+    localStorage.setItem("bloom_workspace_last_cloud_error", message);
+    setWorkspaceCloudStatus("Error nube", "error");
+    if (!silent) alert("No se pudo cargar desde Supabase:\n\n" + message);
+    return false;
+  } finally {
+    setTimeout(() => { workspaceCloudLoading = false; }, 500);
+  }
+};
+
+workspaceCloudDiagnostic = async function workspaceCloudDiagnosticV14() {
+  const ok = await workspaceCloudSave(true);
+  const error = localStorage.getItem("bloom_workspace_last_cloud_error");
+  alert(ok
+    ? "Diagnóstico OK: Bloom Workspace puede guardar en Supabase usando bloom_crm_backups."
+    : "Error de diagnóstico:\n\n" + (error || "No se pudo escribir en Supabase.")
+  );
+};
+
+downloadWorkspaceSchemaSQL = function downloadWorkspaceSchemaSQLV14() {
+  const sql = `create table if not exists bloom_crm_backups (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+
+alter table bloom_crm_backups enable row level security;
+
+drop policy if exists "public read bloom crm backup" on bloom_crm_backups;
+drop policy if exists "public insert bloom crm backup" on bloom_crm_backups;
+drop policy if exists "public update bloom crm backup" on bloom_crm_backups;
+drop policy if exists "public upsert bloom crm backup" on bloom_crm_backups;
+
+create policy "public read bloom crm backup"
+on bloom_crm_backups
+for select
+to anon
+using (true);
+
+create policy "public insert bloom crm backup"
+on bloom_crm_backups
+for insert
+to anon
+with check (true);
+
+create policy "public update bloom crm backup"
+on bloom_crm_backups
+for update
+to anon
+using (true)
+with check (true);`;
+
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([sql], { type: "text/sql;charset=utf-8" }));
+  a.download = "bloom-shared-supabase-schema.sql";
+  a.click();
+};

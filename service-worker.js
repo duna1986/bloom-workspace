@@ -1,4 +1,4 @@
-const CACHE_NAME = "bloom-v12-simple-working";
+const CACHE_NAME = "bloom-v14-supabase-fix";
 const ASSETS = [
   "./",
   "./index.html",

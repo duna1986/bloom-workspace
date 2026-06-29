@@ -71,3 +71,61 @@ Esta versión vuelve a la base estable v1.1 y añade carpetas personalizables co
 - Icono/color/fijado se guardan aparte.
 - Crear, editar, eliminar y reordenar carpetas.
 - Botón reparar para limpiar datos antiguos corruptos.
+
+
+## Bloom Workspace v13 — Supabase
+
+Esta versión añade sincronización en la nube con Supabase.
+
+### Tabla necesaria
+
+En Supabase → SQL Editor ejecuta:
+
+```sql
+create table if not exists bloom_workspace_backups (
+  id text primary key,
+  data jsonb not null,
+  updated_at timestamptz default now()
+);
+
+alter table bloom_workspace_backups enable row level security;
+
+create policy "public read bloom workspace backup"
+on bloom_workspace_backups
+for select
+to anon
+using (true);
+
+create policy "public insert bloom workspace backup"
+on bloom_workspace_backups
+for insert
+to anon
+with check (true);
+
+create policy "public update bloom workspace backup"
+on bloom_workspace_backups
+for update
+to anon
+using (true)
+with check (true);
+```
+
+### Uso
+
+- En Bloom Workspace aparece una barra sutil con **Guardar nube** y **Cargar nube**.
+- En Ajustes puedes cambiar la URL y publishable key de Supabase.
+- El sistema hace autoguardado después de los cambios.
+- Si abres en otro dispositivo y está vacío, intenta cargar la nube automáticamente.
+
+
+
+## v14 Fix Supabase
+
+Esta versión corrige errores de guardado usando la misma tabla que Bloom CRM:
+
+- Tabla: `bloom_crm_backups`
+- ID usado por Workspace: `bloom-workspace-main`
+
+Así no necesitas crear una tabla nueva si Bloom CRM ya guardaba correctamente.
+
+Si sigue fallando, ve a Ajustes → Diagnóstico nube. Ahora mostrará el error real de Supabase.

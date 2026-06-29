@@ -17,7 +17,7 @@
 
 
 
-  <link rel="stylesheet" href="style.css?v=12-simple" />
+  <link rel="stylesheet" href="style.css?v=14-supabase-fix" />
 </head>
 
 <body>
@@ -168,6 +168,13 @@
 
     <!-- MAIN -->
     <main class="workspace">
+
+      <section id="cloudSyncBarWorkspace" class="cloud-sync-bar-workspace" aria-live="polite">
+        <span id="cloudWorkspaceStatus">Guardado local</span>
+        <button id="workspaceSaveCloudBtn" type="button">Guardar nube</button>
+        <button id="workspaceLoadCloudBtn" type="button">Cargar nube</button>
+      </section>
+
 
       <header class="topbar">
         <div class="search">
@@ -774,7 +781,22 @@
             <div id="weeklyStats" class="weekly-stats"></div>
           </article>
         </section>
-      </section>
+      
+          <section class="settings-card cloud-settings-card">
+            <div>
+              <p class="settings-label">Supabase</p>
+              <h3>Sincronización en la nube</h3>
+              <span>Usa Supabase para abrir Bloom Workspace en varios dispositivos.</span>
+            </div>
+            <input id="workspaceSupabaseUrl" placeholder="URL Supabase" />
+            <input id="workspaceSupabaseKey" placeholder="Publishable / anon key" />
+            <div class="settings-actions">
+              <button id="workspaceSaveSupabaseConfigBtn" type="button">Guardar configuración</button>
+              <button id="workspaceDownloadSchemaBtn" type="button">Descargar SQL</button>
+              <button id="workspaceCloudDiagnosticBtn" type="button">Diagnóstico nube</button>
+            </div>
+          </section>
+</section>
 
     </main>
   </div>
@@ -927,7 +949,7 @@
 
   <div id="toast" class="toast">Guardado 🌸</div>
 
-  <script src="script.js?v=12-simple"></script>
+  <script src="script.js?v=14-supabase-fix"></script>
 
   <div id="taskEditorModal" class="modal hidden">
     <div class="modal-card">
